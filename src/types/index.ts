@@ -1,8 +1,11 @@
+export type AgeGroup = 'young' | 'middle' | 'teen';
+
 export interface Word {
   word: string;
   hebrew: string;
   category: string;
   difficulty: 1 | 2 | 3;
+  ageGroups: AgeGroup[];
 }
 
 export interface QuizQuestion {
@@ -84,6 +87,7 @@ export interface PlacementResult {
 export interface UserProfile {
   name: string;
   age: number;                     // 8-17
+  ageGroup: AgeGroup;              // derived from age: 8-10 young, 11-13 middle, 14-17 teen
   gender: Gender;
   difficulty: 1 | 2 | 3;          // derived from age + placement score
   selectedInterests: Interest[];
@@ -97,6 +101,7 @@ export interface UserProfile {
 export interface OnboardingSummary {
   name: string;
   age: number;
+  ageGroup: AgeGroup;
   gender: Gender;
   interests: Interest[];
   placementScore: PlacementScore;

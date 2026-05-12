@@ -88,7 +88,7 @@ export default function GameSessionScreen({ navigation, route }: Props) {
         }
 
         // Prefetch images for the word pool so cards load instantly
-        const wordPool = getWordsByInterests(profile.selectedInterests)
+        const wordPool = getWordsByInterests(profile.selectedInterests, profile.ageGroup)
           .filter((w) => w.difficulty <= difficulty)
           .slice(0, QUESTIONS_PER_ROUND);
         prefetchWordImages(
@@ -102,7 +102,7 @@ export default function GameSessionScreen({ navigation, route }: Props) {
   // ─── Quiz question loader ────────────────────────────
   const loadQuizQuestion = useCallback(
     (prof: UserProfile, store: MasteryStore) => {
-      const q = generateQuizQuestion(prof.selectedInterests, difficulty, store);
+      const q = generateQuizQuestion(prof.selectedInterests, difficulty, store, prof.ageGroup);
       setQuestion(q);
       setSentence(null);
       setSentenceLoading(true);
@@ -120,7 +120,7 @@ export default function GameSessionScreen({ navigation, route }: Props) {
   // ─── Adventure question loader ───────────────────────
   const loadAdventureQuestion = useCallback(
     async (prof: UserProfile, store: MasteryStore) => {
-      const word = selectWord(prof.selectedInterests, difficulty, store);
+      const word = selectWord(prof.selectedInterests, difficulty, store, prof.ageGroup);
 
       // Try LLM first, fall back to templates
       let parts: { before: string; after: string; sentence: string } | null = null;
@@ -131,7 +131,7 @@ export default function GameSessionScreen({ navigation, route }: Props) {
       }
 
       const sentenceParts = parts ?? buildFallbackQuestion(word, difficulty);
-      const q = generateGameQuestionForWord(word, difficulty, sentenceParts);
+      const q = generateGameQuestionForWord(word, difficulty, sentenceParts, prof.ageGroup);
       setGameQuestion(q);
     },
     [difficulty]

@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { UserProfile } from '../types';
+import { getAgeGroup } from './StartingLevelService';
 
 /**
  * Profile Service — User profile persistence
@@ -25,7 +26,7 @@ export async function loadProfile(): Promise<UserProfile | null> {
   try {
     const raw = await AsyncStorage.getItem(PROFILE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as UserProfile;
+    const parsed = JSON.parse(raw) as Partial<UserProfile>;
     // Validate required fields
     if (
       !parsed.name ||
@@ -37,7 +38,13 @@ export async function loadProfile(): Promise<UserProfile | null> {
     ) {
       return null;
     }
-    return parsed;
+    // Lazy migration: profiles saved before ageGroup existed
+    if (!parsed.ageGroup) {
+      const migrated: UserProfile = { ...(parsed as UserProfile), ageGroup: getAgeGroup(parsed.age) };
+      await saveProfile(migrated);
+      return migrated;
+    }
+    return parsed as UserProfile;
   } catch {
     return null;
   }

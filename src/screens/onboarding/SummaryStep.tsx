@@ -9,7 +9,7 @@ import {
   UserProfile,
   OnboardingSummary,
 } from '../../types';
-import { deriveDifficultyV2, calculateStartingLevel } from '../../services/StartingLevelService';
+import { deriveDifficultyV2, calculateStartingLevel, getAgeGroup } from '../../services/StartingLevelService';
 import { initializeLevelProgress, saveLevelProgress } from '../../services/LevelService';
 import { useUserProfile } from '../../context/UserProfileContext';
 import { Colors } from '../../theme/colors';
@@ -50,6 +50,7 @@ export default function SummaryStep({
 
   const difficulty = deriveDifficultyV2(age, placementResult.score);
   const startingLevel = calculateStartingLevel(age, placementResult.score);
+  const ageGroup = getAgeGroup(age);
 
   const handleStart = async () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -58,6 +59,7 @@ export default function SummaryStep({
     const profile: UserProfile = {
       name,
       age,
+      ageGroup,
       gender,
       difficulty,
       selectedInterests: interests,
@@ -75,6 +77,7 @@ export default function SummaryStep({
     const summary: OnboardingSummary = {
       name,
       age,
+      ageGroup,
       gender,
       interests,
       placementScore: placementResult.score,

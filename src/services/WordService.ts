@@ -1,5 +1,5 @@
 import { WORDS } from '../data/words';
-import { Word, QuizQuestion, Interest, INTEREST_CATEGORIES, MasteryStore } from '../types';
+import { AgeGroup, Word, QuizQuestion, Interest, INTEREST_CATEGORIES, MasteryStore } from '../types';
 
 /**
  * Adaptive Word Service
@@ -13,8 +13,8 @@ const BASIC_CATEGORIES = ['colors', 'numbers'];
 
 // ─── Multi-interest word pools ─────────────────────────────
 
-/** Get all words matching an array of interests' related categories */
-export function getWordsByInterests(interests: Interest[]): Word[] {
+/** Get all words matching an array of interests' related categories, optionally restricted by ageGroup */
+export function getWordsByInterests(interests: Interest[], ageGroup?: AgeGroup): Word[] {
   const allCategories = new Set<string>();
   for (const interest of interests) {
     for (const cat of INTEREST_CATEGORIES[interest]) {
@@ -25,16 +25,22 @@ export function getWordsByInterests(interests: Interest[]): Word[] {
   for (const cat of BASIC_CATEGORIES) {
     allCategories.add(cat);
   }
-  return WORDS.filter((w) => allCategories.has(w.category));
+  const byCategory = WORDS.filter((w) => allCategories.has(w.category));
+  if (!ageGroup) return byCategory;
+
+  const byAge = byCategory.filter((w) => w.ageGroups.includes(ageGroup));
+  // Fall back to category-only pool if ageGroup filter empties the set
+  return byAge.length > 0 ? byAge : byCategory;
 }
 
-/** Get words filtered by interests + difficulty, excluding mastered words */
+/** Get words filtered by interests + difficulty (+ optional ageGroup), excluding mastered words */
 export function getAvailableWords(
   interests: Interest[],
   difficulty: 1 | 2 | 3,
-  masteryStore?: MasteryStore
+  masteryStore?: MasteryStore,
+  ageGroup?: AgeGroup
 ): Word[] {
-  const pool = getWordsByInterests(interests).filter(
+  const pool = getWordsByInterests(interests, ageGroup).filter(
     (w) => w.difficulty <= difficulty
   );
 
@@ -52,9 +58,10 @@ export function getAvailableWords(
 export function selectWord(
   interests: Interest[],
   difficulty: 1 | 2 | 3,
-  masteryStore?: MasteryStore
+  masteryStore?: MasteryStore,
+  ageGroup?: AgeGroup
 ): Word {
-  const pool = getAvailableWords(interests, difficulty, masteryStore);
+  const pool = getAvailableWords(interests, difficulty, masteryStore, ageGroup);
 
   // Verb de-duplication: when multiple interests share 'verbs' category,
   // cap verb selection at ~30% to keep topical words dominant.
@@ -82,18 +89,20 @@ export function selectWord(
 export function generateQuizQuestion(
   interests: Interest[],
   difficulty: 1 | 2 | 3,
-  masteryStore?: MasteryStore
+  masteryStore?: MasteryStore,
+  ageGroup?: AgeGroup
 ): QuizQuestion {
-  const correctWord = selectWord(interests, difficulty, masteryStore);
+  const correctWord = selectWord(interests, difficulty, masteryStore, ageGroup);
 
-  // Build distractor pool from words in the same category first,
-  // then fall back to same difficulty across all categories.
+  // Build distractor pool from words in the same category first (ageGroup-filtered),
+  // then fall back to same difficulty across all categories (unconstrained — variety > strictness).
   // Exclude words with the same Hebrew translation to avoid duplicates.
   const sameCategoryPool = WORDS.filter(
     (w) =>
       w.category === correctWord.category &&
       w.word !== correctWord.word &&
-      w.hebrew !== correctWord.hebrew
+      w.hebrew !== correctWord.hebrew &&
+      (!ageGroup || w.ageGroups.includes(ageGroup))
   );
   const fallbackPool = WORDS.filter(
     (w) =>

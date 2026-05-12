@@ -1,4 +1,4 @@
-import { PlacementScore } from '../types';
+import { AgeGroup, PlacementScore } from '../types';
 
 /**
  * Starting Level Service — Maps Age + Placement Score → Starting Level & Difficulty
@@ -7,9 +7,7 @@ import { PlacementScore } from '../types';
  * Each group × score → a level range; we pick the midpoint.
  */
 
-type AgeGroup = 'young' | 'middle' | 'teen';
-
-function getAgeGroup(age: number): AgeGroup {
+export function getAgeGroup(age: number): AgeGroup {
   if (age <= 10) return 'young';
   if (age <= 13) return 'middle';
   return 'teen';

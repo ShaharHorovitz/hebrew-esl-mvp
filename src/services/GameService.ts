@@ -1,5 +1,5 @@
 import { WORDS } from '../data/words';
-import { Word, GameQuestion, Interest, MasteryStore } from '../types';
+import { AgeGroup, Word, GameQuestion, Interest, MasteryStore } from '../types';
 import { selectWord } from './WordService';
 
 /**
@@ -77,14 +77,15 @@ export function buildFallbackQuestion(
 
 /**
  * Pick 3 distractor words (English) that are different from the correct word.
- * Prefer same category, fall back to same difficulty.
+ * Same-category pool is ageGroup-filtered when provided; fallback stays unconstrained for variety.
  */
-function pickDistractors(correctWord: Word, difficulty: 1 | 2 | 3): string[] {
-  // Same category pool
+function pickDistractors(correctWord: Word, difficulty: 1 | 2 | 3, ageGroup?: AgeGroup): string[] {
+  // Same category pool (ageGroup-filtered if provided)
   const sameCategoryPool = WORDS.filter(
     (w) =>
       w.category === correctWord.category &&
-      w.word !== correctWord.word
+      w.word !== correctWord.word &&
+      (!ageGroup || w.ageGroups.includes(ageGroup))
   );
 
   // Fallback: same difficulty across all categories
@@ -123,15 +124,16 @@ export function generateGameQuestion(
   interests: Interest[],
   difficulty: 1 | 2 | 3,
   masteryStore?: MasteryStore,
-  sentenceParts?: { before: string; after: string; sentence: string }
+  sentenceParts?: { before: string; after: string; sentence: string },
+  ageGroup?: AgeGroup
 ): GameQuestion {
-  const word = selectWord(interests, difficulty, masteryStore);
+  const word = selectWord(interests, difficulty, masteryStore, ageGroup);
 
   // Get sentence parts (from LLM or fallback)
   const parts = sentenceParts ?? buildFallbackQuestion(word, difficulty);
 
   // Generate 3 distractors + correct word → shuffle into 4 options
-  const distractors = pickDistractors(word, difficulty);
+  const distractors = pickDistractors(word, difficulty, ageGroup);
   const options = [...distractors];
   const correctIndex = Math.floor(Math.random() * 4);
   options.splice(correctIndex, 0, word.word);
@@ -151,10 +153,11 @@ export function generateGameQuestion(
 export function generateGameQuestionForWord(
   word: Word,
   difficulty: 1 | 2 | 3,
-  sentenceParts?: { before: string; after: string; sentence: string }
+  sentenceParts?: { before: string; after: string; sentence: string },
+  ageGroup?: AgeGroup
 ): GameQuestion {
   const parts = sentenceParts ?? buildFallbackQuestion(word, difficulty);
-  const distractors = pickDistractors(word, difficulty);
+  const distractors = pickDistractors(word, difficulty, ageGroup);
   const options = [...distractors];
   const correctIndex = Math.floor(Math.random() * 4);
   options.splice(correctIndex, 0, word.word);
