@@ -21,11 +21,11 @@ export type Interest = 'basketball' | 'gaming' | 'dance' | 'music' | 'science' |
 
 export const INTEREST_CATEGORIES: Record<Interest, string[]> = {
   basketball: ['sports', 'body parts', 'verbs'],
-  gaming: ['school', 'numbers', 'verbs', 'colors'],
+  gaming: ['gaming', 'tech', 'school', 'numbers', 'verbs', 'colors'],
   dance: ['dance', 'music', 'body parts', 'verbs'],
   music: ['music', 'feelings', 'verbs'],
-  science: ['nature', 'space', 'numbers', 'school'],
-  movies: ['feelings', 'family', 'verbs', 'colors'],
+  science: ['tech', 'nature', 'space', 'numbers', 'school'],
+  movies: ['tech', 'feelings', 'family', 'verbs', 'colors'],
 };
 
 // ─── Mastery tracking ─────────────────────────────────────

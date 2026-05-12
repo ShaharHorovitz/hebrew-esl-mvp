@@ -8,8 +8,8 @@ import { AgeGroup, Word, QuizQuestion, Interest, INTEREST_CATEGORIES, MasterySto
  * mastery-aware filtering, and quiz question generation.
  */
 
-/** Basic categories always mixed in for variety */
-const BASIC_CATEGORIES = ['colors', 'numbers'];
+/** Basic categories always mixed in for variety — universally useful across interests */
+const BASIC_CATEGORIES = ['colors', 'numbers', 'daily life', 'connectors'];
 
 // ─── Multi-interest word pools ─────────────────────────────
 
